@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language>
+<!--
+  Astro syntax highlighting for KSyntaxHighlighting (Kate, KWrite, KDevelop, etc.)
+  Handles: frontmatter (TypeScript), script tags (TypeScript), style tags (CSS/SCSS/SASS),
+           expression slots {}, and HTML template body.
+  License: MIT
+-->
+<language name="Astro" version="2" kateversion="5.79" section="Markup"
+          extensions="*.astro" mimetype="text/html" author="WATERMELOUN3" license="MIT" priority="15">
+
+  <highlighting>
+    <contexts>
+
+      <!-- Entry point: check for frontmatter, then fall through to template -->
+      <context name="Start" attribute="Normal Text">
+        <StringDetect String="---" attribute="Frontmatter Delimiter" context="Frontmatter" beginRegion="frontmatter" column="0"/>
+        <IncludeRules context="FindHTML"/>
+      </context>
+
+      <!-- Frontmatter: TypeScript between fence delimiters -->
+      <context name="Frontmatter" attribute="Other Text">
+        <StringDetect String="---" attribute="Frontmatter Delimiter" context="#pop" endRegion="frontmatter" column="0"/>
+        <IncludeRules context="Normal##TypeScript" includeAttrib="1"/>
+      </context>
+
+      <!-- Template body: HTML with Astro extras -->
+      <context name="FindHTML" attribute="Normal Text">
+        <DetectSpaces/>
+        <DetectIdentifier/>
+        <StringDetect String="&lt;!--" attribute="Comment" context="Comment" beginRegion="comment"/>
+        <IncludeRules context="FindExpressionSlot"/>
+        <IncludeRules context="FindElements"/>
+        <IncludeRules context="FindEntityRefs"/>
+      </context>
+
+      <!-- {expression} slots in template: TypeScript -->
+      <context name="FindExpressionSlot" attribute="Normal Text">
+        <DetectChar char="{" attribute="Expression Bracket" context="ExpressionContent"/>
+      </context>
+
+      <context name="ExpressionContent" attribute="Other Text">
+        <DetectChar char="}" attribute="Expression Bracket" context="#pop"/>
+        <DetectChar char="{" attribute="Expression Bracket" context="ExpressionContent"/>
+        <IncludeRules context="Normal##TypeScript" includeAttrib="1"/>
+      </context>
+
+      <!-- HTML comments -->
+      <context name="Comment" attribute="Comment">
+        <DetectSpaces/>
+        <StringDetect String="-->" attribute="Comment" context="#pop" endRegion="comment"/>
+        <IncludeRules context="##Comments"/>
+        <DetectIdentifier/>
+      </context>
+
+      <!-- Element detection -->
+      <context name="FindElements" attribute="Other Text" lineEndContext="#pop">
+        <RegExpr String="&lt;(?=([A-Za-z_:][\w.:_-]*))" attribute="Element Symbols" context="ElementTagName"/>
+        <RegExpr String="&lt;/(?=([A-Za-z_:][\w.:_-]*))" attribute="Element Symbols" context="ElementTagNameClose"/>
+      </context>
+
+      <context name="ElementTagName" attribute="Other Text" lineEndContext="#pop">
+        <IncludeRules context="FindSpecialTags"/>
+        <IncludeRules context="FindHTMLTags"/>
+        <StringDetect String="%1" attribute="Element" context="#pop!El Open" dynamic="1"/>
+      </context>
+
+      <context name="ElementTagNameClose" attribute="Other Text" lineEndContext="#pop">
+        <IncludeRules context="FindHTMLTagsClose"/>
+        <StringDetect String="%1" attribute="Element" context="#pop!El Close" dynamic="1"/>
+      </context>
+
+      <!-- Special tags: script, style -->
+      <context name="FindSpecialTags" attribute="Normal Text">
+        <WordDetect String="style" attribute="Element" context="#pop!StyleTag" beginRegion="style" insensitive="1"/>
+        <WordDetect String="script" attribute="Element" context="#pop!ScriptTag" beginRegion="script" insensitive="1"/>
+      </context>
+
+      <!-- Common HTML tags with folding -->
+      <context name="FindHTMLTags" attribute="Normal Text">
+        <WordDetect String="pre" attribute="Element" context="#pop!El Open" beginRegion="pre" insensitive="1"/>
+        <WordDetect String="div" attribute="Element" context="#pop!El Open" beginRegion="div" insensitive="1"/>
+        <WordDetect String="table" attribute="Element" context="#pop!El Open" beginRegion="table" insensitive="1"/>
+        <WordDetect String="ul" attribute="Element" context="#pop!El Open" beginRegion="ul" insensitive="1"/>
+        <WordDetect String="ol" attribute="Element" context="#pop!El Open" beginRegion="ol" insensitive="1"/>
+        <WordDetect String="dl" attribute="Element" context="#pop!El Open" beginRegion="dl" insensitive="1"/>
+        <WordDetect String="article" attribute="Element" context="#pop!El Open" beginRegion="article" insensitive="1"/>
+        <WordDetect String="aside" attribute="Element" context="#pop!El Open" beginRegion="aside" insensitive="1"/>
+        <WordDetect String="details" attribute="Element" context="#pop!El Open" beginRegion="details" insensitive="1"/>
+        <WordDetect String="figure" attribute="Element" context="#pop!El Open" beginRegion="figure" insensitive="1"/>
+        <WordDetect String="footer" attribute="Element" context="#pop!El Open" beginRegion="footer" insensitive="1"/>
+        <WordDetect String="header" attribute="Element" context="#pop!El Open" beginRegion="header" insensitive="1"/>
+        <WordDetect String="main" attribute="Element" context="#pop!El Open" beginRegion="main" insensitive="1"/>
+        <WordDetect String="nav" attribute="Element" context="#pop!El Open" beginRegion="nav" insensitive="1"/>
+        <WordDetect String="section" attribute="Element" context="#pop!El Open" beginRegion="section" insensitive="1"/>
+      </context>
+
+      <context name="FindHTMLTagsClose" attribute="Normal Text">
+        <WordDetect String="pre" attribute="Element" context="#pop!El Close" endRegion="pre" insensitive="1"/>
+        <WordDetect String="div" attribute="Element" context="#pop!El Close" endRegion="div" insensitive="1"/>
+        <WordDetect String="table" attribute="Element" context="#pop!El Close" endRegion="table" insensitive="1"/>
+        <WordDetect String="ul" attribute="Element" context="#pop!El Close" endRegion="ul" insensitive="1"/>
+        <WordDetect String="ol" attribute="Element" context="#pop!El Close" endRegion="ol" insensitive="1"/>
+        <WordDetect String="dl" attribute="Element" context="#pop!El Close" endRegion="dl" insensitive="1"/>
+        <WordDetect String="article" attribute="Element" context="#pop!El Close" endRegion="article" insensitive="1"/>
+        <WordDetect String="aside" attribute="Element" context="#pop!El Close" endRegion="aside" insensitive="1"/>
+        <WordDetect String="details" attribute="Element" context="#pop!El Close" endRegion="details" insensitive="1"/>
+        <WordDetect String="figure" attribute="Element" context="#pop!El Close" endRegion="figure" insensitive="1"/>
+        <WordDetect String="footer" attribute="Element" context="#pop!El Close" endRegion="footer" insensitive="1"/>
+        <WordDetect String="header" attribute="Element" context="#pop!El Close" endRegion="header" insensitive="1"/>
+        <WordDetect String="main" attribute="Element" context="#pop!El Close" endRegion="main" insensitive="1"/>
+        <WordDetect String="nav" attribute="Element" context="#pop!El Close" endRegion="nav" insensitive="1"/>
+        <WordDetect String="section" attribute="Element" context="#pop!El Close" endRegion="section" insensitive="1"/>
+        <WordDetect String="style" attribute="Element" context="#pop!El Close" endRegion="style" insensitive="1"/>
+        <WordDetect String="script" attribute="Element" context="#pop!El Close" endRegion="script" insensitive="1"/>
+      </context>
+
+      <!-- Generic element open/close -->
+      <context name="El Open" attribute="Error">
+        <StringDetect String="/>" attribute="Element Symbols" context="#pop"/>
+        <DetectChar char=">" attribute="Element Symbols" context="#pop"/>
+        <IncludeRules context="FindAttributes"/>
+      </context>
+
+      <context name="El Close" attribute="Error">
+        <DetectChar char=">" attribute="Element Symbols" context="#pop"/>
+        <DetectSpaces attribute="Other Text"/>
+      </context>
+
+      <!-- Attributes -->
+      <context name="FindAttributes" attribute="Other Text">
+        <DetectChar char="=" attribute="Attribute Separator" context="Value"/>
+        <RegExpr String="(^|\s+)[\@A-Za-z_:*#\(\[][\)\]\w.:_-]*(\s+[\@A-Za-z_:*#\(\[][\)\]\w.:_-]*)*\s*|\s+" attribute="Attribute"/>
+      </context>
+
+      <!-- Attribute values -->
+      <context name="Value" attribute="Other Text" fallthroughContext="Value NQ">
+        <DetectChar char='"' attribute="Value" context="Value DQ"/>
+        <DetectChar char="'" attribute="Value" context="Value SQ"/>
+        <DetectChar char="{" attribute="Expression Bracket" context="Value Expr"/>
+        <DetectSpaces/>
+      </context>
+
+      <context name="Value DQ" attribute="Value">
+        <DetectChar char='"' attribute="Value" context="#pop#pop"/>
+        <IncludeRules context="FindEntityRefs"/>
+      </context>
+
+      <context name="Value SQ" attribute="Value">
+        <DetectChar char="'" attribute="Value" context="#pop#pop"/>
+        <IncludeRules context="FindEntityRefs"/>
+      </context>
+
+      <context name="Value NQ" attribute="Other Text" fallthroughContext="#pop#pop" lineEndContext="#pop#pop">
+        <RegExpr String="[^>&lt;&quot;'&amp;\s=`{}]+" attribute="Value"/>
+        <IncludeRules context="FindEntityRefs"/>
+        <AnyChar String="&quot;'`=" attribute="Error"/>
+      </context>
+
+      <!-- Attribute value as expression: attr={expr} -->
+      <context name="Value Expr" attribute="Other Text">
+        <DetectChar char="}" attribute="Expression Bracket" context="#pop#pop"/>
+        <DetectChar char="{" attribute="Expression Bracket" context="ExpressionContent"/>
+        <IncludeRules context="Normal##TypeScript" includeAttrib="1"/>
+      </context>
+
+      <!-- Entity references -->
+      <context name="FindEntityRefs" attribute="Other Text">
+        <RegExpr String="&amp;(?:#[0-9]+|#[xX][0-9A-Fa-f]+|[A-Za-z_:][\w.:_-]*);" attribute="EntityRef"/>
+        <AnyChar String="&amp;&lt;" attribute="Error"/>
+      </context>
+
+      <!-- ==================== SCRIPT TAG ==================== -->
+      <!-- Astro scripts are TypeScript by default -->
+      <context name="ScriptTag" attribute="Error">
+        <StringDetect String="/>" attribute="Element Symbols" context="#pop" endRegion="script"/>
+        <DetectChar char=">" attribute="Element Symbols" context="ScriptContent TS"/>
+        <DetectChar char="=" attribute="Attribute Separator" context="Value"/>
+        <RegExpr String="(^|\s+)[\@A-Za-z_:*#\(\[][\)\]\w.:_-]*|\s+" attribute="Attribute"/>
+      </context>
+
+      <context name="ScriptContent TS" attribute="Other Text">
+        <RegExpr String="&lt;/(?=script\b)" attribute="Element Symbols" context="ScriptTagClose" insensitive="1"/>
+        <IncludeRules context="Normal##TypeScript" includeAttrib="1"/>
+      </context>
+
+      <context name="ScriptTagClose" attribute="Other Text">
+        <DetectIdentifier attribute="Element" context="#pop#pop#pop!El Close" endRegion="script"/>
+      </context>
+
+      <!-- ==================== STYLE TAG ==================== -->
+      <!-- Detect lang attribute for SCSS/SASS, default to CSS -->
+      <context name="StyleTag" attribute="Error">
+        <RegExpr String="(?:\s+|^)lang(?=\=|\s|$)" attribute="Attribute" context="Style-Type" insensitive="1"/>
+        <StringDetect String="/>" attribute="Element Symbols" context="#pop" endRegion="style"/>
+        <DetectChar char=">" attribute="Element Symbols" context="StyleContent CSS"/>
+        <IncludeRules context="FindAttributes"/>
+      </context>
+
+      <context name="Style-Type" attribute="Other Text" fallthroughContext="#pop">
+        <DetectSpaces/>
+        <DetectChar char="=" attribute="Attribute" context="#pop!Style-Type Value"/>
+      </context>
+
+      <context name="Style-Type Value" attribute="Other Text" fallthroughContext="#pop!Value">
+        <DetectSpaces/>
+        <StringDetect String='"sass"' attribute="Value" context="#pop#pop!StyleTag SASS"/>
+        <StringDetect String="'sass'" attribute="Value" context="#pop#pop!StyleTag SASS"/>
+        <StringDetect String='"scss"' attribute="Value" context="#pop#pop!StyleTag SCSS"/>
+        <StringDetect String="'scss'" attribute="Value" context="#pop#pop!StyleTag SCSS"/>
+      </context>
+
+      <context name="StyleTag SASS" attribute="Error">
+        <DetectChar char=">" attribute="Element Symbols" context="StyleContent SASS"/>
+        <StringDetect String="/>" attribute="Element Symbols" context="#pop" endRegion="style"/>
+        <DetectChar char="=" attribute="Attribute Separator" context="Value"/>
+        <RegExpr String="(^|\s+)[\@A-Za-z_:*#\(\[][\)\]\w.:_-]*|\s+" attribute="Attribute"/>
+      </context>
+
+      <context name="StyleTag SCSS" attribute="Error">
+        <DetectChar char=">" attribute="Element Symbols" context="StyleContent SCSS"/>
+        <StringDetect String="/>" attribute="Element Symbols" context="#pop" endRegion="style"/>
+        <DetectChar char="=" attribute="Attribute Separator" context="Value"/>
+        <RegExpr String="(^|\s+)[\@A-Za-z_:*#\(\[][\)\]\w.:_-]*|\s+" attribute="Attribute"/>
+      </context>
+
+      <context name="StyleContent CSS" attribute="Other Text">
+        <RegExpr String="&lt;/(?=style\b)" attribute="Element Symbols" context="StyleTagClose" insensitive="1"/>
+        <IncludeRules context="##CSS" includeAttrib="1"/>
+      </context>
+
+      <context name="StyleContent SCSS" attribute="Other Text">
+        <RegExpr String="&lt;/(?=style\b)" attribute="Element Symbols" context="StyleTagClose" insensitive="1"/>
+        <IncludeRules context="##SCSS" includeAttrib="1"/>
+      </context>
+
+      <context name="StyleContent SASS" attribute="Other Text">
+        <RegExpr String="&lt;/(?=style\b)" attribute="Element Symbols" context="StyleTagClose" insensitive="1"/>
+        <IncludeRules context="##SASS" includeAttrib="1"/>
+      </context>
+
+      <context name="StyleTagClose" attribute="Other Text">
+        <DetectIdentifier attribute="Element" context="#pop#pop#pop!El Close" endRegion="style"/>
+      </context>
+
+    </contexts>
+
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Other Text" defStyleNum="dsNormal" spellChecking="0"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+      <itemData name="Element" defStyleNum="dsKeyword" spellChecking="0"/>
+      <itemData name="Element Symbols" defStyleNum="dsDataType" spellChecking="0"/>
+      <itemData name="Attribute" defStyleNum="dsOthers" spellChecking="0"/>
+      <itemData name="Attribute Separator" defStyleNum="dsOperator" spellChecking="0"/>
+      <itemData name="Value" defStyleNum="dsString" spellChecking="0"/>
+      <itemData name="EntityRef" defStyleNum="dsDecVal" spellChecking="0"/>
+      <itemData name="Frontmatter Delimiter" defStyleNum="dsPreprocessor" spellChecking="0"/>
+      <itemData name="Expression Bracket" defStyleNum="dsOperator" spellChecking="0"/>
+      <itemData name="Error" defStyleNum="dsError" spellChecking="0"/>
+    </itemDatas>
+  </highlighting>
+
+  <general>
+    <comments>
+      <comment name="multiLine" start="&lt;!--" end="-->" region="comment"/>
+    </comments>
+  </general>
+</language>
